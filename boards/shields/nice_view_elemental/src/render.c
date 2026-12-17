@@ -157,7 +157,7 @@ void rotate_connectivity_canvas() {
 
 
 
-#if (defined(CONFIG_ZMK_SPLIT) && defined(CONFIG_ZMK_SPLIT_ROLE_CENTRAL))
+#if (!defined(CONFIG_ZMK_SPLIT) || defined(CONFIG_ZMK_SPLIT_ROLE_CENTRAL))
 static void render_bluetooth_logo() {
     if (!states.connectivity.active_profile_bonded) {
         draw_image(&bluetooth_searching, connectivity_canvas, 16, 0);
@@ -213,7 +213,7 @@ static void render_bluetooth_connectivity() {
 void render_connectivity() {
     lv_canvas_fill_bg(connectivity_canvas, BACKGROUND_COLOR, LV_OPA_TRANSP);
     
-#if (defined(CONFIG_ZMK_SPLIT) && defined(CONFIG_ZMK_SPLIT_ROLE_CENTRAL))
+#if (!defined(CONFIG_ZMK_SPLIT) || defined(CONFIG_ZMK_SPLIT_ROLE_CENTRAL))
     enum zmk_transport transport = states.connectivity.selected_endpoint.transport == ZMK_TRANSPORT_NONE
         // The value returned by `zmk_endpoint_get_preferred_transport()` is used in the default display module by ZMK.
         // However, this isn't right since it only tells which output should be priorizes when both are connected.
@@ -245,7 +245,7 @@ void render_connectivity() {
 #endif
 }
 
-#if (defined(CONFIG_ZMK_SPLIT) && defined(CONFIG_ZMK_SPLIT_ROLE_CENTRAL))
+#if (!defined(CONFIG_ZMK_SPLIT) || defined(CONFIG_ZMK_SPLIT_ROLE_CENTRAL))
 void render_main() {
     lv_layer_t layer;
     lv_canvas_init_layer(layer_canvas, &layer);
@@ -254,7 +254,8 @@ void render_main() {
 
     // Capitalize the layer name if given or use the layer number otherwise.
     char* text = NULL;
-    if (states.layer.name == NULL) {
+    // ZMK returns an empty string (rather than NULL) when a layer has no label/display-name.
+    if (states.layer.name == NULL || states.layer.name[0] == '\0') {
         text = malloc(10 * sizeof(char));
         sprintf(text, "LAYER %i", states.layer.index);
     }

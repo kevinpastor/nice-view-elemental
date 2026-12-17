@@ -121,7 +121,7 @@ static void connectivity_state_update_callback(struct connectivity_state state) 
 }
 
 static struct connectivity_state get_connectivity_state(const zmk_event_t* event) {
-#if (defined(CONFIG_ZMK_SPLIT) && defined(CONFIG_ZMK_SPLIT_ROLE_CENTRAL))
+#if (!defined(CONFIG_ZMK_SPLIT) || defined(CONFIG_ZMK_SPLIT_ROLE_CENTRAL))
     const struct zmk_endpoint_instance selected_endpoint = zmk_endpoint_get_selected();
     const int active_profile_index = zmk_ble_active_profile_index();
     const bool active_profile_connected = zmk_ble_active_profile_is_connected();
@@ -154,7 +154,7 @@ ZMK_DISPLAY_WIDGET_LISTENER(
     get_connectivity_state
 )
 
-#if (defined(CONFIG_ZMK_SPLIT) && defined(CONFIG_ZMK_SPLIT_ROLE_CENTRAL))
+#if (!defined(CONFIG_ZMK_SPLIT) || defined(CONFIG_ZMK_SPLIT_ROLE_CENTRAL))
 // Subscribe the `widget_connectivity_state_update` listener to the
 // `zmk_endpoint_changed` event dispatched by ZMK.
 ZMK_SUBSCRIPTION(
@@ -188,7 +188,7 @@ ZMK_SUBSCRIPTION(
 );
 #endif
 
-#if (defined(CONFIG_ZMK_SPLIT) && defined(CONFIG_ZMK_SPLIT_ROLE_CENTRAL))
+#if (!defined(CONFIG_ZMK_SPLIT) || defined(CONFIG_ZMK_SPLIT_ROLE_CENTRAL))
 static void layer_state_update_callback(struct layer_state state) {
     states.layer = state;
 
@@ -269,7 +269,7 @@ ZMK_SUBSCRIPTION(
 #endif
 
 void initialize_listeners() {
-#if (defined(CONFIG_ZMK_SPLIT) && defined(CONFIG_ZMK_SPLIT_ROLE_CENTRAL))
+#if (!defined(CONFIG_ZMK_SPLIT) || defined(CONFIG_ZMK_SPLIT_ROLE_CENTRAL))
     widget_layer_state_update_init();
     widget_modifiers_state_update_init();
 #endif
